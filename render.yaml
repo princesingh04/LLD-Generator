@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: lld-generator-backend
+    env: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn lld_backend.wsgi:application
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"

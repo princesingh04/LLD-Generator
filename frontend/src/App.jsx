@@ -4,6 +4,9 @@ import Mermaid from './components/Mermaid';
 import ExampleProblems from './components/ExampleProblems';
 import Legend from './components/Legend';
 
+// API URL - uses environment variable in production, localhost in development
+const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+
 function App() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -19,7 +22,7 @@ function App() {
     setResult(null);
 
     try {
-      const response = await axios.post('http://127.0.0.1:8000/api/generate-lld/', {
+      const response = await axios.post(`${API_URL}/api/generate-lld/`, {
         problem_statement: input
       });
       setResult(response.data);
