@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Mermaid v11 Final Validation</title>
+</head>
+
+<body>
+    <h1>Mermaid v11 Class Diagram - Final Test</h1>
+    <pre class="mermaid">
+classDiagram
+    class TodoItem
+    TodoItem : - id int
+    TodoItem : - description string
+    TodoItem : - is_completed boolean
+    TodoItem : - creation_date DateTime
+    TodoItem : + __init__(description string)
+    TodoItem : + mark_completed()
+    TodoItem : + get_details() string
+    TodoItem : + is_complete() boolean
+    class TodoList
+    TodoList : - items Map~int, TodoItem~
+    TodoList : + add_item(description string) int
+    TodoList : + remove_item(id int) boolean
+    TodoList : + toggle_completion(id int) boolean
+    TodoList : + get_items(filter string) List~TodoItem~
+    TodoList : + generate_id() int
+    class TodoListApp
+    TodoListApp : - manager TodoList
+    TodoListApp : + __init__()
+    TodoListApp : + run()
+    TodoListApp : + display_menu()
+    TodoListApp : + handle_add_task(description string)
+    TodoListApp : + handle_view_tasks(filter string)
+    TodoList *-- TodoItem : manages
+    TodoListApp *-- TodoList : uses
+    </pre>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true });
+    </script>
+</body>
+
+</html>

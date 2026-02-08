@@ -1,0 +1,15 @@
+# Root .gitignore
+.env
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test files
+test_api.py
+fix_mermaid.py

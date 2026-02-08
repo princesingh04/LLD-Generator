@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Mermaid v11 Final Test</title>
+</head>
+
+<body>
+    <h1>Mermaid v11 Class Diagram Test</h1>
+    <pre class="mermaid">
+classDiagram
+    class TodoItem
+    TodoItem : - id UUID
+    TodoItem : - title String
+    TodoItem : - description String
+    TodoItem : - createdAt Date
+    TodoItem : - dueDate Optional~Date~
+    TodoItem : - isCompleted Boolean
+    TodoItem : + getTitle() String
+    TodoItem : + getDetails() Map~String, Any~
+    TodoItem : + markAsCompleted()
+    TodoItem : + updateDetails(title String, description String, dueDate Optional~Date~)
+    class TodoListManager
+    TodoListManager : - items List~TodoItem~
+    TodoListManager : + addItem(title String, description String, dueDate Optional~Date~)
+    TodoListManager : + removeItem(id UUID)
+    TodoListManager : + getItem(id UUID) Optional~TodoItem~
+    TodoListManager : + listAllItems() List~TodoItem~
+    TodoListManager : + filterByStatus(completed Boolean) List~TodoItem~
+    class ApplicationController
+    ApplicationController : - todoManager TodoListManager
+    ApplicationController : + startApplication()
+    ApplicationController : + displayMenu()
+    ApplicationController : + handleUserInput()
+    TodoListManager *-- TodoItem : manages
+    ApplicationController o-- TodoListManager : uses
+    </pre>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true });
+    </script>
+</body>
+
+</html>
