@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import axios from 'axios';
 import Mermaid from './components/Mermaid';
 import ExampleProblems from './components/ExampleProblems';
@@ -13,7 +13,21 @@ function App() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [legendOpen, setLegendOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => {
+    const saved = localStorage.getItem('darkMode');
+    return saved ? JSON.parse(saved) : false;
+  });
   const diagramRef = useRef(null);
+
+  // Apply dark mode class to document
+  useEffect(() => {
+    if (darkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    localStorage.setItem('darkMode', JSON.stringify(darkMode));
+  }, [darkMode]);
 
   const handleSubmit = async () => {
     if (!input.trim()) return;
@@ -124,43 +138,60 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+    <div className={`min-h-screen transition-colors duration-300 ${darkMode ? 'bg-gray-900' : 'bg-gradient-to-br from-slate-50 to-blue-50'}`}>
       {/* Header */}
-      <header className="bg-white shadow-sm border-b">
+      <header className={`shadow-sm border-b transition-colors duration-300 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
         <div className="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
           <div>
-            <h1 className="text-2xl font-bold text-blue-600 flex items-center gap-2">
+            <h1 className={`text-2xl font-bold flex items-center gap-2 ${darkMode ? 'text-blue-400' : 'text-blue-600'}`}>
               <span className="text-3xl">🏗️</span> LLD Generator
             </h1>
-            <p className="text-sm text-gray-500 mt-1">Turn problem statements into class diagrams</p>
+            <p className={`text-sm mt-1 ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>Turn problem statements into class diagrams</p>
           </div>
-          <button
-            onClick={() => setLegendOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors cursor-pointer"
-          >
-            <span>📖</span> Learn Symbols
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setLegendOpen(true)}
+              className={`flex items-center gap-2 px-4 py-2 text-sm rounded-lg transition-colors cursor-pointer ${darkMode ? 'bg-gray-700 hover:bg-gray-600 text-gray-200' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'}`}
+            >
+              <span>📖</span> Learn Symbols
+            </button>
+            <button
+              onClick={() => setDarkMode(!darkMode)}
+              className={`p-2 rounded-lg transition-all duration-300 cursor-pointer ${darkMode ? 'bg-gray-700 hover:bg-gray-600 text-yellow-400' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'}`}
+              title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              {darkMode ? (
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+              )}
+            </button>
+          </div>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="max-w-5xl mx-auto px-4 py-8">
         {/* Example Problems */}
-        <ExampleProblems onSelect={handleExampleSelect} />
+        <ExampleProblems onSelect={handleExampleSelect} darkMode={darkMode} />
 
         {/* Input Section */}
-        <div className="bg-white p-6 rounded-xl shadow-md border mb-8">
-          <label className="block text-gray-700 text-sm font-semibold mb-2">
+        <div className={`p-6 rounded-xl shadow-md border mb-8 transition-colors duration-300 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+          <label className={`block text-sm font-semibold mb-2 ${darkMode ? 'text-gray-200' : 'text-gray-700'}`}>
             📝 Problem Statement
           </label>
           <textarea
-            className="w-full h-32 p-4 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+            className={`w-full h-32 p-4 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none transition-colors duration-300 ${darkMode ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' : 'bg-white border-gray-200 text-gray-800'}`}
             placeholder="Describe your system design problem here... (e.g., Design a Parking Lot system)"
             value={input}
             onChange={(e) => setInput(e.target.value)}
           />
           <div className="mt-4 flex justify-between items-center">
-            <p className="text-xs text-gray-400">
+            <p className={`text-xs ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}>
               Tip: Be specific about entities, actions, and relationships
             </p>
             <button
@@ -198,9 +229,9 @@ function App() {
         {result && (
           <div className="space-y-6 animate-fade-in">
             {/* Diagram Card */}
-            <div className="bg-white p-6 rounded-xl shadow-md border">
-              <div className="flex justify-between items-center mb-4 border-b pb-3">
-                <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
+            <div className={`p-6 rounded-xl shadow-md border transition-colors duration-300 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+              <div className={`flex justify-between items-center mb-4 border-b pb-3 ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
+                <h2 className={`text-xl font-semibold flex items-center gap-2 ${darkMode ? 'text-gray-100' : 'text-gray-800'}`}>
                   <span>📊</span> Class Diagram
                 </h2>
                 <button
@@ -210,17 +241,17 @@ function App() {
                   <span>📥</span> Export PNG
                 </button>
               </div>
-              <div ref={diagramRef} className="py-4 overflow-x-auto bg-gray-50 rounded-lg p-4">
-                <Mermaid chart={result.mermaid_code} />
+              <div ref={diagramRef} className={`py-4 overflow-x-auto rounded-lg p-4 ${darkMode ? 'bg-gray-700' : 'bg-gray-50'}`}>
+                <Mermaid chart={result.mermaid_code} darkMode={darkMode} />
               </div>
             </div>
 
             {/* Explanation Card */}
-            <div className="bg-white p-6 rounded-xl shadow-md border">
-              <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2 mb-4 border-b pb-3">
+            <div className={`p-6 rounded-xl shadow-md border transition-colors duration-300 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+              <h2 className={`text-xl font-semibold flex items-center gap-2 mb-4 border-b pb-3 ${darkMode ? 'text-gray-100 border-gray-700' : 'text-gray-800 border-gray-200'}`}>
                 <span>💡</span> Explanation
               </h2>
-              <div className="text-gray-700 leading-relaxed whitespace-pre-wrap">
+              <div className={`leading-relaxed whitespace-pre-wrap ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
                 {result.explanation}
               </div>
             </div>
@@ -229,7 +260,7 @@ function App() {
       </main>
 
       {/* Legend Modal */}
-      <Legend isOpen={legendOpen} onClose={() => setLegendOpen(false)} />
+      <Legend isOpen={legendOpen} onClose={() => setLegendOpen(false)} darkMode={darkMode} />
     </div>
   );
 }

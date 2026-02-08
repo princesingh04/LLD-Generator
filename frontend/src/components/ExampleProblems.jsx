@@ -45,10 +45,10 @@ const examples = [
     }
 ];
 
-const ExampleProblems = ({ onSelect }) => {
+const ExampleProblems = ({ onSelect, darkMode }) => {
     return (
         <div className="mb-6">
-            <h3 className="text-sm font-semibold text-gray-600 mb-3 flex items-center gap-2">
+            <h3 className={`text-sm font-semibold mb-3 flex items-center gap-2 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
                 <span>💡</span> Quick Start with Examples
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -56,13 +56,16 @@ const ExampleProblems = ({ onSelect }) => {
                     <button
                         key={example.id}
                         onClick={() => onSelect(example.prompt)}
-                        className="group p-3 bg-gradient-to-br from-gray-50 to-gray-100 hover:from-blue-50 hover:to-blue-100 border border-gray-200 hover:border-blue-300 rounded-lg transition-all duration-200 text-left cursor-pointer"
+                        className={`group p-3 border rounded-lg transition-all duration-200 text-left cursor-pointer ${darkMode
+                                ? 'bg-gray-800 border-gray-700 hover:bg-gray-700 hover:border-blue-500'
+                                : 'bg-gradient-to-br from-gray-50 to-gray-100 hover:from-blue-50 hover:to-blue-100 border-gray-200 hover:border-blue-300'
+                            }`}
                     >
                         <div className="text-2xl mb-1">{example.icon}</div>
-                        <div className="text-sm font-medium text-gray-800 group-hover:text-blue-700">
+                        <div className={`text-sm font-medium ${darkMode ? 'text-gray-200 group-hover:text-blue-400' : 'text-gray-800 group-hover:text-blue-700'}`}>
                             {example.title}
                         </div>
-                        <div className="text-xs text-gray-500 mt-1 line-clamp-2">
+                        <div className={`text-xs mt-1 line-clamp-2 ${darkMode ? 'text-gray-500' : 'text-gray-500'}`}>
                             {example.description}
                         </div>
                     </button>

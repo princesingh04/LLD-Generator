@@ -1,22 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
 import mermaid from 'mermaid';
 
-// Initialize mermaid only once
+// Track initialization state
 let mermaidInitialized = false;
-if (!mermaidInitialized) {
-    mermaid.initialize({
-        startOnLoad: false,
-        theme: 'default',
-        securityLevel: 'loose',
-        suppressErrorRendering: true, // Suppress error rendering in the DOM
-    });
-    mermaidInitialized = true;
-}
 
-const Mermaid = ({ chart }) => {
+const Mermaid = ({ chart, darkMode }) => {
     const containerRef = useRef(null);
     const [error, setError] = useState(null);
     const renderIdRef = useRef(0);
+
+    // Reinitialize mermaid when dark mode changes
+    useEffect(() => {
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: darkMode ? 'dark' : 'default',
+            securityLevel: 'loose',
+            suppressErrorRendering: true,
+        });
+        mermaidInitialized = true;
+    }, [darkMode]);
 
     useEffect(() => {
         if (!chart || !containerRef.current) return;
@@ -62,7 +64,7 @@ const Mermaid = ({ chart }) => {
             const errorElements = document.querySelectorAll('.error-icon, [id^="dmermaid"]');
             errorElements.forEach(el => el.remove());
         };
-    }, [chart]);
+    }, [chart, darkMode]);
 
     if (error) {
         return (
