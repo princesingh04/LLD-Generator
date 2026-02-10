@@ -1,0 +1,241 @@
+{
+    "problems": [
+        {
+            "id": "parking_lot",
+            "title": "Parking Lot System",
+            "keywords": [
+                "parking",
+                "lot",
+                "car",
+                "vehicle",
+                "spot",
+                "garage",
+                "park"
+            ],
+            "mermaid_code": "classDiagram\n    class ParkingLot\n    ParkingLot : - name String\n    ParkingLot : - levels List~Level~\n    ParkingLot : - entryGates List~Gate~\n    ParkingLot : - exitGates List~Gate~\n    ParkingLot : + addLevel(level Level)\n    ParkingLot : + getAvailableSpots() int\n    ParkingLot : + parkVehicle(vehicle Vehicle) ParkingTicket\n    ParkingLot : + unparkVehicle(ticket ParkingTicket) Payment\n    class Level\n    Level : - floorNumber int\n    Level : - spots List~ParkingSpot~\n    Level : + getAvailableSpots(type VehicleType) List~ParkingSpot~\n    Level : + assignSpot(vehicle Vehicle) ParkingSpot\n    class ParkingSpot\n    ParkingSpot : - spotId String\n    ParkingSpot : - spotType SpotType\n    ParkingSpot : - isOccupied boolean\n    ParkingSpot : - vehicle Vehicle\n    ParkingSpot : + park(vehicle Vehicle) boolean\n    ParkingSpot : + removeVehicle() Vehicle\n    ParkingSpot : + isAvailable() boolean\n    class Vehicle\n    Vehicle : - licensePlate String\n    Vehicle : - type VehicleType\n    Vehicle : + getLicensePlate() String\n    Vehicle : + getType() VehicleType\n    class ParkingTicket\n    ParkingTicket : - ticketId String\n    ParkingTicket : - entryTime DateTime\n    ParkingTicket : - spot ParkingSpot\n    ParkingTicket : - vehicle Vehicle\n    ParkingTicket : + getDuration() int\n    class Gate\n    Gate : - gateId String\n    Gate : - gateType GateType\n    Gate : + issueTicket(vehicle Vehicle) ParkingTicket\n    Gate : + processExit(ticket ParkingTicket) Payment\n    class Payment\n    Payment : - amount float\n    Payment : - paymentTime DateTime\n    Payment : - method PaymentMethod\n    Payment : + processPayment() boolean\n    ParkingLot *-- Level : has\n    ParkingLot *-- Gate : has\n    Level *-- ParkingSpot : contains\n    ParkingSpot o-- Vehicle : holds\n    ParkingTicket --> ParkingSpot : references\n    ParkingTicket --> Vehicle : for\n    Gate --> ParkingTicket : issues\n    Gate --> Payment : generates",
+            "explanation": "Think of this like a real parking garage:\n\n• **ParkingLot** is the whole building - it has multiple floors (Levels) and gates to enter/exit.\n• **Level** is one floor of the garage - it contains many parking spots.\n• **ParkingSpot** is a single space where a car can park. It knows if it's empty or taken.\n• **Vehicle** represents any car, bike, or truck that comes to park.\n• **ParkingTicket** is what you get when you enter - it records your entry time and assigned spot.\n• **Gate** handles entry and exit - it gives tickets when you enter and collects payment when you leave.\n• **Payment** calculates how much you owe based on how long you parked.\n\nThe diamond arrows (◆) show composition - spots can't exist without a level, and levels can't exist without the parking lot. The open diamond (◇) shows aggregation - a spot can hold a vehicle, but the vehicle exists independently."
+        },
+        {
+            "id": "library_management",
+            "title": "Library Management System",
+            "keywords": [
+                "library",
+                "book",
+                "borrow",
+                "librarian",
+                "catalog",
+                "member",
+                "lending"
+            ],
+            "mermaid_code": "classDiagram\n    class Library\n    Library : - name String\n    Library : - books List~Book~\n    Library : - members List~Member~\n    Library : + addBook(book Book)\n    Library : + removeBook(isbn String)\n    Library : + registerMember(member Member)\n    Library : + searchBook(query String) List~Book~\n    class Book\n    Book : - isbn String\n    Book : - title String\n    Book : - author String\n    Book : - totalCopies int\n    Book : - availableCopies int\n    Book : + isAvailable() boolean\n    Book : + borrowCopy() boolean\n    Book : + returnCopy()\n    class Member\n    Member : - memberId String\n    Member : - name String\n    Member : - borrowedBooks List~BorrowRecord~\n    Member : + borrowBook(book Book) BorrowRecord\n    Member : + returnBook(record BorrowRecord)\n    Member : + getFines() float\n    class BorrowRecord\n    BorrowRecord : - book Book\n    BorrowRecord : - member Member\n    BorrowRecord : - borrowDate DateTime\n    BorrowRecord : - dueDate DateTime\n    BorrowRecord : - returnDate DateTime\n    BorrowRecord : + isOverdue() boolean\n    BorrowRecord : + calculateFine() float\n    class Librarian\n    Librarian : - employeeId String\n    Librarian : - name String\n    Librarian : + addBook(book Book)\n    Librarian : + issueBook(member Member, book Book) BorrowRecord\n    Librarian : + processReturn(record BorrowRecord)\n    Librarian : + collectFine(member Member, amount float)\n    class Catalog\n    Catalog : - books Map~String, Book~\n    Catalog : + searchByTitle(title String) List~Book~\n    Catalog : + searchByAuthor(author String) List~Book~\n    Catalog : + searchByISBN(isbn String) Book\n    Library *-- Book : contains\n    Library *-- Member : has\n    Library *-- Catalog : uses\n    Library o-- Librarian : employs\n    Member --> BorrowRecord : has\n    BorrowRecord --> Book : references\n    Librarian --> BorrowRecord : manages",
+            "explanation": "Think of this like your local library:\n\n• **Library** is the main building - it holds all books, manages members, and has a catalog.\n• **Book** represents a single title with info like ISBN, author, and how many copies are available.\n• **Member** is someone who has a library card - they can borrow and return books.\n• **BorrowRecord** tracks who borrowed what and when. It also calculates late fines.\n• **Librarian** is the staff who manages the library - adding books, issuing them, and collecting fines.\n• **Catalog** is the search system that helps find books by title, author, or ISBN.\n\nKey design choice: BorrowRecord is separate from both Book and Member because it tracks a relationship between them over time."
+        },
+        {
+            "id": "elevator_system",
+            "title": "Elevator System",
+            "keywords": [
+                "elevator",
+                "lift",
+                "floor",
+                "building",
+                "floors"
+            ],
+            "mermaid_code": "classDiagram\n    class Building\n    Building : - floors int\n    Building : - elevators List~Elevator~\n    Building : - controller ElevatorController\n    Building : + requestElevator(floor int, direction Direction) Elevator\n    class Elevator\n    Elevator : - elevatorId int\n    Elevator : - currentFloor int\n    Elevator : - direction Direction\n    Elevator : - state ElevatorState\n    Elevator : - capacity int\n    Elevator : - currentLoad int\n    Elevator : - requestQueue List~int~\n    Elevator : + moveToFloor(floor int)\n    Elevator : + addRequest(floor int)\n    Elevator : + openDoors()\n    Elevator : + closeDoors()\n    Elevator : + isOverloaded() boolean\n    class ElevatorController\n    ElevatorController : - elevators List~Elevator~\n    ElevatorController : - pendingRequests List~Request~\n    ElevatorController : + assignElevator(request Request) Elevator\n    ElevatorController : + optimizeRoutes()\n    ElevatorController : + getNearestElevator(floor int, direction Direction) Elevator\n    class Request\n    Request : - sourceFloor int\n    Request : - destinationFloor int\n    Request : - direction Direction\n    Request : - timestamp DateTime\n    class Floor\n    Floor : - floorNumber int\n    Floor : - upButton Button\n    Floor : - downButton Button\n    Floor : - display Display\n    Floor : + pressUp()\n    Floor : + pressDown()\n    Building *-- Elevator : has\n    Building *-- Floor : has\n    Building *-- ElevatorController : uses\n    ElevatorController --> Elevator : controls\n    ElevatorController --> Request : processes\n    Floor --> ElevatorController : sends request",
+            "explanation": "Think of this like a real building with elevators:\n\n• **Building** is the overall structure - it has floors, elevators, and a central controller.\n• **Elevator** is one elevator car - it knows its current floor, direction, and how full it is.\n• **ElevatorController** is the brain - it decides which elevator handles which request to minimize wait time.\n• **Request** is when someone presses a button - it records which floor they're on and where they want to go.\n• **Floor** represents each level of the building with up/down buttons and a display showing elevator position.\n\nThe controller uses a scheduling algorithm to pick the nearest elevator going in the right direction."
+        },
+        {
+            "id": "online_shopping",
+            "title": "Online Shopping Cart System",
+            "keywords": [
+                "shopping",
+                "cart",
+                "ecommerce",
+                "e-commerce",
+                "product",
+                "order",
+                "checkout",
+                "online",
+                "store",
+                "shop"
+            ],
+            "mermaid_code": "classDiagram\n    class User\n    User : - userId String\n    User : - name String\n    User : - email String\n    User : - address Address\n    User : - cart ShoppingCart\n    User : + addToCart(product Product, qty int)\n    User : + checkout() Order\n    class Product\n    Product : - productId String\n    Product : - name String\n    Product : - price float\n    Product : - stock int\n    Product : - category String\n    Product : + isInStock() boolean\n    Product : + reduceStock(qty int)\n    class ShoppingCart\n    ShoppingCart : - items List~CartItem~\n    ShoppingCart : + addItem(product Product, qty int)\n    ShoppingCart : + removeItem(productId String)\n    ShoppingCart : + updateQuantity(productId String, qty int)\n    ShoppingCart : + getTotal() float\n    ShoppingCart : + clear()\n    class CartItem\n    CartItem : - product Product\n    CartItem : - quantity int\n    CartItem : + getSubtotal() float\n    class Order\n    Order : - orderId String\n    Order : - items List~CartItem~\n    Order : - totalAmount float\n    Order : - status OrderStatus\n    Order : - orderDate DateTime\n    Order : + calculateTotal() float\n    Order : + updateStatus(status OrderStatus)\n    class Payment\n    Payment : - paymentId String\n    Payment : - amount float\n    Payment : - method PaymentMethod\n    Payment : - status PaymentStatus\n    Payment : + processPayment() boolean\n    Payment : + refund() boolean\n    class Address\n    Address : - street String\n    Address : - city String\n    Address : - state String\n    Address : - zipCode String\n    User *-- ShoppingCart : has\n    User --> Order : places\n    ShoppingCart *-- CartItem : contains\n    CartItem --> Product : references\n    Order --> Payment : has\n    Order --> Address : ships to",
+            "explanation": "Think of this like shopping on Amazon:\n\n• **User** is the shopper - they have an account, address, and a shopping cart.\n• **Product** is any item in the store - it has a name, price, and stock count.\n• **ShoppingCart** holds everything you want to buy before checkout.\n• **CartItem** connects a product with how many you want (quantity).\n• **Order** is created when you click 'Buy Now' - it freezes your cart into a permanent record.\n• **Payment** handles the money part - credit card, UPI, etc.\n• **Address** stores where to deliver.\n\nNotice how Cart has CartItems (composition - items don't exist without the cart), but CartItem just references a Product (the product exists independently in the store)."
+        },
+        {
+            "id": "url_shortener",
+            "title": "URL Shortener Service",
+            "keywords": [
+                "url",
+                "shortener",
+                "short",
+                "link",
+                "shorten",
+                "bitly",
+                "tinyurl"
+            ],
+            "mermaid_code": "classDiagram\n    class URLShortenerService\n    URLShortenerService : - urlStore URLStore\n    URLShortenerService : - encoder Base62Encoder\n    URLShortenerService : + createShortURL(longUrl String, userId String) ShortURL\n    URLShortenerService : + redirect(shortCode String) String\n    URLShortenerService : + getAnalytics(shortCode String) Analytics\n    class ShortURL\n    ShortURL : - shortCode String\n    ShortURL : - longUrl String\n    ShortURL : - createdAt DateTime\n    ShortURL : - expiresAt DateTime\n    ShortURL : - userId String\n    ShortURL : - clickCount int\n    ShortURL : + isExpired() boolean\n    ShortURL : + incrementClicks()\n    class URLStore\n    URLStore : - urlMap Map~String, ShortURL~\n    URLStore : + save(shortUrl ShortURL)\n    URLStore : + findByCode(code String) ShortURL\n    URLStore : + findByLongUrl(longUrl String) ShortURL\n    URLStore : + delete(code String)\n    class Base62Encoder\n    Base62Encoder : - counter int\n    Base62Encoder : + encode(id long) String\n    Base62Encoder : + decode(code String) long\n    class Analytics\n    Analytics : - totalClicks int\n    Analytics : - clicksByDate Map~String, int~\n    Analytics : - topReferrers List~String~\n    Analytics : - deviceBreakdown Map~String, int~\n    Analytics : + recordClick(metadata ClickMetadata)\n    class ClickMetadata\n    ClickMetadata : - timestamp DateTime\n    ClickMetadata : - ipAddress String\n    ClickMetadata : - userAgent String\n    ClickMetadata : - referrer String\n    URLShortenerService *-- URLStore : uses\n    URLShortenerService *-- Base62Encoder : uses\n    URLStore --> ShortURL : stores\n    ShortURL --> Analytics : tracks\n    Analytics --> ClickMetadata : collects",
+            "explanation": "Think of this like Bit.ly or TinyURL:\n\n• **URLShortenerService** is the main service - you give it a long URL and it returns a short one.\n• **ShortURL** stores the mapping between a short code (like 'abc123') and the original long URL.\n• **URLStore** is the database layer - it saves, finds, and deletes URL mappings.\n• **Base62Encoder** creates the short codes using letters (a-z, A-Z) and numbers (0-9), giving 62 possible characters per position.\n• **Analytics** tracks how many people clicked each link, when, and from where.\n• **ClickMetadata** records details about each click - IP, browser, referrer.\n\nThe key design decision is using Base62 encoding to create short, readable codes from numeric IDs."
+        },
+        {
+            "id": "tic_tac_toe",
+            "title": "Tic-Tac-Toe Game",
+            "keywords": [
+                "tic",
+                "tac",
+                "toe",
+                "tictactoe",
+                "game",
+                "board",
+                "noughts",
+                "crosses"
+            ],
+            "mermaid_code": "classDiagram\n    class Game\n    Game : - board Board\n    Game : - players List~Player~\n    Game : - currentPlayer Player\n    Game : - status GameStatus\n    Game : + start()\n    Game : + makeMove(row int, col int) boolean\n    Game : + switchTurn()\n    Game : + checkWin() Player\n    Game : + checkDraw() boolean\n    Game : + getStatus() GameStatus\n    class Board\n    Board : - grid List~List~Cell~~\n    Board : - size int\n    Board : + initialize()\n    Board : + placeSymbol(row int, col int, symbol Symbol) boolean\n    Board : + isCellEmpty(row int, col int) boolean\n    Board : + isFull() boolean\n    Board : + display()\n    class Player\n    Player : - name String\n    Player : - symbol Symbol\n    Player : - score int\n    Player : + getSymbol() Symbol\n    Player : + incrementScore()\n    class Cell\n    Cell : - row int\n    Cell : - col int\n    Cell : - symbol Symbol\n    Cell : + isEmpty() boolean\n    Cell : + setSymbol(symbol Symbol)\n    Game *-- Board : has\n    Game *-- Player : has\n    Board *-- Cell : contains",
+            "explanation": "Think of this like playing Tic-Tac-Toe with a friend:\n\n• **Game** is the game manager - it controls whose turn it is, checks for wins, and manages the game flow.\n• **Board** is the 3x3 grid you draw on paper. It places X's and O's and checks if it's full.\n• **Player** represents each person playing - they have a name (Player 1, Player 2) and a symbol (X or O).\n• **Cell** is one square on the grid - it knows its position and whether it has an X, O, or is empty.\n\nThe Game owns the Board and Players (composition). When a player makes a move, the Game tells the Board to place the symbol, then checks for a win or draw."
+        },
+        {
+            "id": "hotel_management",
+            "title": "Hotel Management System",
+            "keywords": [
+                "hotel",
+                "room",
+                "booking",
+                "reservation",
+                "guest",
+                "check-in",
+                "checkout",
+                "hospitality"
+            ],
+            "mermaid_code": "classDiagram\n    class Hotel\n    Hotel : - name String\n    Hotel : - rooms List~Room~\n    Hotel : - reservations List~Reservation~\n    Hotel : + searchAvailableRooms(checkIn DateTime, checkOut DateTime, type RoomType) List~Room~\n    Hotel : + makeReservation(guest Guest, room Room, dates DateRange) Reservation\n    Hotel : + cancelReservation(reservationId String)\n    class Room\n    Room : - roomNumber String\n    Room : - type RoomType\n    Room : - pricePerNight float\n    Room : - isAvailable boolean\n    Room : - amenities List~String~\n    Room : + checkIn(guest Guest)\n    Room : + checkOut() Invoice\n    Room : + setAvailability(available boolean)\n    class Guest\n    Guest : - guestId String\n    Guest : - name String\n    Guest : - email String\n    Guest : - phone String\n    Guest : - reservations List~Reservation~\n    Guest : + makeReservation(room Room, dates DateRange) Reservation\n    class Reservation\n    Reservation : - reservationId String\n    Reservation : - guest Guest\n    Reservation : - room Room\n    Reservation : - checkInDate DateTime\n    Reservation : - checkOutDate DateTime\n    Reservation : - status ReservationStatus\n    Reservation : + confirm()\n    Reservation : + cancel()\n    Reservation : + getTotalCost() float\n    class Invoice\n    Invoice : - invoiceId String\n    Invoice : - reservation Reservation\n    Invoice : - totalAmount float\n    Invoice : - payments List~Payment~\n    Invoice : + generateBill() float\n    Invoice : + addPayment(payment Payment)\n    class Payment\n    Payment : - amount float\n    Payment : - method PaymentMethod\n    Payment : - timestamp DateTime\n    Payment : + process() boolean\n    Hotel *-- Room : has\n    Hotel --> Reservation : manages\n    Guest --> Reservation : makes\n    Reservation --> Room : books\n    Reservation --> Invoice : generates\n    Invoice --> Payment : has",
+            "explanation": "Think of this like booking a hotel on MakeMyTrip:\n\n• **Hotel** is the entire property - it has rooms and manages all reservations.\n• **Room** is a single room with a number, type (single, double, suite), and price per night.\n• **Guest** is the person booking - they have contact details and booking history.\n• **Reservation** connects a guest to a room for specific dates. It tracks status (confirmed, cancelled, checked-in).\n• **Invoice** is the final bill generated at checkout, including room charges and any extras.\n• **Payment** handles how the guest pays - cash, card, UPI.\n\nThe flow: Guest searches rooms → makes Reservation → checks in → checks out → Invoice generated → Payment processed."
+        },
+        {
+            "id": "social_media",
+            "title": "Social Media Platform",
+            "keywords": [
+                "social",
+                "media",
+                "post",
+                "feed",
+                "follow",
+                "like",
+                "comment",
+                "twitter",
+                "instagram",
+                "facebook"
+            ],
+            "mermaid_code": "classDiagram\n    class User\n    User : - userId String\n    User : - username String\n    User : - email String\n    User : - bio String\n    User : - followers List~User~\n    User : - following List~User~\n    User : + createPost(content String) Post\n    User : + follow(user User)\n    User : + unfollow(user User)\n    User : + getFeed() List~Post~\n    class Post\n    Post : - postId String\n    Post : - content String\n    Post : - author User\n    Post : - createdAt DateTime\n    Post : - likes List~Like~\n    Post : - comments List~Comment~\n    Post : + addLike(user User)\n    Post : + addComment(user User, text String)\n    Post : + getLikeCount() int\n    class Comment\n    Comment : - commentId String\n    Comment : - text String\n    Comment : - author User\n    Comment : - createdAt DateTime\n    Comment : + edit(newText String)\n    Comment : + delete()\n    class Like\n    Like : - user User\n    Like : - timestamp DateTime\n    class Feed\n    Feed : - user User\n    Feed : - posts List~Post~\n    Feed : + generateFeed() List~Post~\n    Feed : + refresh()\n    class Notification\n    Notification : - notifId String\n    Notification : - type NotifType\n    Notification : - message String\n    Notification : - isRead boolean\n    Notification : + markAsRead()\n    User --> Post : creates\n    User --> User : follows\n    Post *-- Comment : has\n    Post *-- Like : has\n    User --> Feed : views\n    Feed --> Post : shows\n    User --> Notification : receives",
+            "explanation": "Think of this like Instagram or Twitter:\n\n• **User** is anyone with an account - they can post, follow others, and view their feed.\n• **Post** is content someone shares - it has text, likes, comments, and a timestamp.\n• **Comment** is a reply on a post - it has text and who wrote it.\n• **Like** records who liked a post and when.\n• **Feed** is the home page - it collects posts from people you follow and shows them in order.\n• **Notification** alerts you when someone likes your post, follows you, or comments.\n\nNotice User follows User (self-referencing relationship). Post owns its Comments and Likes (composition - they don't exist without the post)."
+        },
+        {
+            "id": "atm_system",
+            "title": "ATM System",
+            "keywords": [
+                "atm",
+                "bank",
+                "withdraw",
+                "deposit",
+                "cash",
+                "transaction",
+                "banking",
+                "account"
+            ],
+            "mermaid_code": "classDiagram\n    class ATM\n    ATM : - atmId String\n    ATM : - location String\n    ATM : - cashDispenser CashDispenser\n    ATM : - cardReader CardReader\n    ATM : - screen Screen\n    ATM : + authenticateUser(card Card, pin String) boolean\n    ATM : + processTransaction(transaction Transaction)\n    class Card\n    Card : - cardNumber String\n    Card : - expiryDate DateTime\n    Card : - bankAccount BankAccount\n    Card : + isValid() boolean\n    Card : + verifyPin(pin String) boolean\n    class BankAccount\n    BankAccount : - accountNumber String\n    BankAccount : - holder String\n    BankAccount : - balance float\n    BankAccount : - type AccountType\n    BankAccount : + getBalance() float\n    BankAccount : + debit(amount float) boolean\n    BankAccount : + credit(amount float)\n    class Transaction\n    Transaction : - transactionId String\n    Transaction : - type TransactionType\n    Transaction : - amount float\n    Transaction : - timestamp DateTime\n    Transaction : - status TransactionStatus\n    Transaction : + execute() boolean\n    class CashDispenser\n    CashDispenser : - availableCash float\n    CashDispenser : + dispenseCash(amount float) boolean\n    CashDispenser : + hasSufficientCash(amount float) boolean\n    class CardReader\n    CardReader : + readCard() Card\n    CardReader : + ejectCard()\n    class Screen\n    Screen : + displayMessage(message String)\n    Screen : + showMenu(options List~String~)\n    Screen : + getInput() String\n    ATM *-- CashDispenser : has\n    ATM *-- CardReader : has\n    ATM *-- Screen : has\n    Card --> BankAccount : linked to\n    ATM --> Transaction : processes\n    Transaction --> BankAccount : modifies",
+            "explanation": "Think of this like using an ATM machine:\n\n• **ATM** is the physical machine - it has a card reader, screen, and cash dispenser.\n• **Card** is your debit/credit card - it stores your card number and links to your bank account.\n• **BankAccount** is your actual bank account with your balance. Money gets debited or credited here.\n• **Transaction** represents any action - withdrawal, deposit, balance check. It records the type, amount, and result.\n• **CashDispenser** is the part that gives you cash - it tracks how much money is physically in the ATM.\n• **CardReader** reads and ejects your card.\n• **Screen** displays menus and takes input.\n\nThe flow: Insert Card → Enter PIN → Select Transaction → Process → Dispense Cash → Eject Card."
+        },
+        {
+            "id": "chess_game",
+            "title": "Chess Game",
+            "keywords": [
+                "chess",
+                "piece",
+                "knight",
+                "bishop",
+                "rook",
+                "queen",
+                "king",
+                "pawn",
+                "checkmate"
+            ],
+            "mermaid_code": "classDiagram\n    class Game\n    Game : - board Board\n    Game : - players List~Player~\n    Game : - currentTurn Player\n    Game : - status GameStatus\n    Game : - moveHistory List~Move~\n    Game : + start()\n    Game : + makeMove(from Position, to Position) boolean\n    Game : + isCheckmate() boolean\n    Game : + isStalemate() boolean\n    class Board\n    Board : - squares List~List~Square~~\n    Board : + initialize()\n    Board : + getSquare(row int, col int) Square\n    Board : + movePiece(from Position, to Position) boolean\n    Board : + isPathClear(from Position, to Position) boolean\n    class Square\n    Square : - position Position\n    Square : - piece Piece\n    Square : - color SquareColor\n    Square : + isEmpty() boolean\n    Square : + setPiece(piece Piece)\n    class Piece\n    Piece : - color PlayerColor\n    Piece : - position Position\n    Piece : - isCaptured boolean\n    Piece : + getValidMoves(board Board) List~Position~\n    Piece : + canMoveTo(position Position, board Board) boolean\n    class Player\n    Player : - name String\n    Player : - color PlayerColor\n    Player : - capturedPieces List~Piece~\n    Player : + makeMove(from Position, to Position) Move\n    class Move\n    Move : - piece Piece\n    Move : - fromPos Position\n    Move : - toPos Position\n    Move : - capturedPiece Piece\n    Move : - timestamp DateTime\n    class Position\n    Position : - row int\n    Position : - col int\n    Game *-- Board : has\n    Game *-- Player : has\n    Game --> Move : records\n    Board *-- Square : contains\n    Square o-- Piece : holds\n    Piece --> Position : at\n    Player --> Move : makes",
+            "explanation": "Think of this like a digital chess game:\n\n• **Game** manages the match - it tracks turns, checks for checkmate, and keeps move history.\n• **Board** is the 8x8 grid of squares. It handles piece movement and path validation.\n• **Square** is one cell on the board - it has a color (black/white) and may hold a piece.\n• **Piece** is any chess piece (King, Queen, Rook, etc.). Each piece type knows its valid moves.\n• **Player** represents one side (White or Black). They have a collection of captured enemy pieces.\n• **Move** records each move made - which piece moved from where to where, and if it captured anything.\n• **Position** simply represents a row and column on the board.\n\nIn a full implementation, you'd have subclasses of Piece for King, Queen, Rook, Bishop, Knight, and Pawn, each with unique movement rules."
+        },
+        {
+            "id": "movie_booking",
+            "title": "Movie Ticket Booking System",
+            "keywords": [
+                "movie",
+                "ticket",
+                "booking",
+                "cinema",
+                "theatre",
+                "theater",
+                "show",
+                "seat",
+                "film",
+                "bookmyshow"
+            ],
+            "mermaid_code": "classDiagram\n    class Cinema\n    Cinema : - name String\n    Cinema : - location String\n    Cinema : - halls List~Hall~\n    Cinema : + getShows(movie Movie) List~Show~\n    Cinema : + addHall(hall Hall)\n    class Hall\n    Hall : - hallId String\n    Hall : - seats List~Seat~\n    Hall : - capacity int\n    Hall : + getAvailableSeats(show Show) List~Seat~\n    class Seat\n    Seat : - seatNumber String\n    Seat : - row String\n    Seat : - type SeatType\n    Seat : - price float\n    class Movie\n    Movie : - movieId String\n    Movie : - title String\n    Movie : - duration int\n    Movie : - genre String\n    Movie : - rating float\n    class Show\n    Show : - showId String\n    Show : - movie Movie\n    Show : - hall Hall\n    Show : - startTime DateTime\n    Show : - bookedSeats List~Seat~\n    Show : + isSeatAvailable(seat Seat) boolean\n    Show : + bookSeat(seat Seat) boolean\n    class Booking\n    Booking : - bookingId String\n    Booking : - show Show\n    Booking : - seats List~Seat~\n    Booking : - user User\n    Booking : - totalAmount float\n    Booking : - status BookingStatus\n    Booking : + confirm() boolean\n    Booking : + cancel()\n    class User\n    User : - userId String\n    User : - name String\n    User : - email String\n    User : + searchMovies(query String) List~Movie~\n    User : + bookTicket(show Show, seats List~Seat~) Booking\n    Cinema *-- Hall : has\n    Hall *-- Seat : contains\n    Show --> Movie : screens\n    Show --> Hall : in\n    Booking --> Show : for\n    Booking --> Seat : reserves\n    User --> Booking : makes",
+            "explanation": "Think of this like BookMyShow:\n\n• **Cinema** is the movie theater building - it has multiple screening halls.\n• **Hall** is one screening room with a set number of seats.\n• **Seat** represents each chair - it has a row, number, and type (regular, premium, recliner).\n• **Movie** stores film details - title, duration, genre, and rating.\n• **Show** is one screening of a movie in a specific hall at a specific time. It tracks which seats are already booked.\n• **Booking** is your ticket - it connects a user to a show with selected seats and payment status.\n• **User** is the person booking tickets.\n\nThe flow: User searches movies → picks a show → selects seats → creates booking → confirms payment."
+        },
+        {
+            "id": "food_delivery",
+            "title": "Food Delivery System",
+            "keywords": [
+                "food",
+                "delivery",
+                "restaurant",
+                "order",
+                "swiggy",
+                "zomato",
+                "uber eats",
+                "menu",
+                "deliver"
+            ],
+            "mermaid_code": "classDiagram\n    class Customer\n    Customer : - customerId String\n    Customer : - name String\n    Customer : - address Address\n    Customer : - phone String\n    Customer : + searchRestaurants(location String) List~Restaurant~\n    Customer : + placeOrder(restaurant Restaurant, items List~MenuItem~) Order\n    Customer : + trackOrder(orderId String) OrderStatus\n    class Restaurant\n    Restaurant : - restaurantId String\n    Restaurant : - name String\n    Restaurant : - menu Menu\n    Restaurant : - address Address\n    Restaurant : - rating float\n    Restaurant : + acceptOrder(order Order)\n    Restaurant : + prepareOrder(order Order)\n    Restaurant : + updateMenu(item MenuItem)\n    class Menu\n    Menu : - items List~MenuItem~\n    Menu : + addItem(item MenuItem)\n    Menu : + removeItem(itemId String)\n    Menu : + getItemsByCategory(category String) List~MenuItem~\n    class MenuItem\n    MenuItem : - itemId String\n    MenuItem : - name String\n    MenuItem : - price float\n    MenuItem : - category String\n    MenuItem : - isAvailable boolean\n    class Order\n    Order : - orderId String\n    Order : - customer Customer\n    Order : - restaurant Restaurant\n    Order : - items List~MenuItem~\n    Order : - totalAmount float\n    Order : - status OrderStatus\n    Order : - deliveryAgent DeliveryAgent\n    Order : + calculateTotal() float\n    Order : + updateStatus(status OrderStatus)\n    class DeliveryAgent\n    DeliveryAgent : - agentId String\n    DeliveryAgent : - name String\n    DeliveryAgent : - currentLocation Address\n    DeliveryAgent : - isAvailable boolean\n    DeliveryAgent : + acceptDelivery(order Order)\n    DeliveryAgent : + updateLocation(location Address)\n    DeliveryAgent : + completeDelivery(order Order)\n    Customer --> Order : places\n    Restaurant *-- Menu : has\n    Menu *-- MenuItem : contains\n    Order --> Restaurant : from\n    Order --> DeliveryAgent : assigned to\n    DeliveryAgent --> Order : delivers",
+            "explanation": "Think of this like Swiggy or Zomato:\n\n• **Customer** is the hungry person - they search restaurants, order food, and track delivery.\n• **Restaurant** is the food place - it has a menu, accepts orders, and prepares food.\n• **Menu** holds all the food items a restaurant offers, organized by category.\n• **MenuItem** is a single dish - like 'Butter Chicken' with its price and availability.\n• **Order** connects everything - which customer ordered what from which restaurant. It tracks status from placed → accepted → preparing → out for delivery → delivered.\n• **DeliveryAgent** is the delivery person - they pick up food and deliver it to the customer.\n\nThe flow: Customer browses → selects items → places order → Restaurant prepares → Agent picks up → Delivers to customer."
+        },
+        {
+            "id": "snake_ladder",
+            "title": "Snake and Ladder Game",
+            "keywords": [
+                "snake",
+                "ladder",
+                "snakes",
+                "ladders",
+                "dice",
+                "board game"
+            ],
+            "mermaid_code": "classDiagram\n    class Game\n    Game : - board Board\n    Game : - players List~Player~\n    Game : - dice Dice\n    Game : - currentPlayer Player\n    Game : - status GameStatus\n    Game : + start()\n    Game : + playTurn() int\n    Game : + switchTurn()\n    Game : + isGameOver() boolean\n    Game : + getWinner() Player\n    class Board\n    Board : - size int\n    Board : - snakes List~Snake~\n    Board : - ladders List~Ladder~\n    Board : + getNewPosition(position int) int\n    Board : + hasSnake(position int) boolean\n    Board : + hasLadder(position int) boolean\n    class Player\n    Player : - name String\n    Player : - position int\n    Player : + moveForward(steps int)\n    Player : + getPosition() int\n    Player : + setPosition(pos int)\n    class Dice\n    Dice : - numberOfDice int\n    Dice : - faces int\n    Dice : + roll() int\n    class Snake\n    Snake : - head int\n    Snake : - tail int\n    Snake : + getStart() int\n    Snake : + getEnd() int\n    class Ladder\n    Ladder : - bottom int\n    Ladder : - top int\n    Ladder : + getStart() int\n    Ladder : + getEnd() int\n    Game *-- Board : has\n    Game *-- Player : has\n    Game *-- Dice : uses\n    Board *-- Snake : has\n    Board *-- Ladder : has",
+            "explanation": "Think of this like playing Snake & Ladder with friends:\n\n• **Game** manages everything - whose turn it is, rolling dice, and checking if someone won.\n• **Board** is the game board (usually 100 squares). It knows where all snakes and ladders are.\n• **Player** is each person playing - they have a name and current position on the board.\n• **Dice** handles random number generation - roll it to see how many squares to move.\n• **Snake** takes you DOWN - if you land on its head, you slide to its tail.\n• **Ladder** takes you UP - if you land on its bottom, you climb to its top.\n\nThe flow: Roll dice → Move forward → Check for snake/ladder → Update position → Check if won → Next player's turn."
+        },
+        {
+            "id": "file_system",
+            "title": "File System Design",
+            "keywords": [
+                "file",
+                "system",
+                "directory",
+                "folder",
+                "filesystem",
+                "files",
+                "storage"
+            ],
+            "mermaid_code": "classDiagram\n    class FileSystem\n    FileSystem : - root Directory\n    FileSystem : + createFile(path String, name String) File\n    FileSystem : + createDirectory(path String, name String) Directory\n    FileSystem : + delete(path String) boolean\n    FileSystem : + search(name String) List~FileSystemEntity~\n    FileSystem : + move(source String, dest String)\n    class FileSystemEntity\n    FileSystemEntity : - name String\n    FileSystemEntity : - path String\n    FileSystemEntity : - createdAt DateTime\n    FileSystemEntity : - modifiedAt DateTime\n    FileSystemEntity : - size long\n    FileSystemEntity : - parent Directory\n    FileSystemEntity : + getName() String\n    FileSystemEntity : + getSize() long\n    FileSystemEntity : + getPath() String\n    class File\n    File : - extension String\n    File : - content ByteArray\n    File : + read() ByteArray\n    File : + write(data ByteArray)\n    File : + getExtension() String\n    class Directory\n    Directory : - children List~FileSystemEntity~\n    Directory : + addChild(entity FileSystemEntity)\n    Directory : + removeChild(name String)\n    Directory : + getChild(name String) FileSystemEntity\n    Directory : + listContents() List~FileSystemEntity~\n    FileSystem *-- Directory : has root\n    FileSystemEntity <|-- File : extends\n    FileSystemEntity <|-- Directory : extends\n    Directory *-- FileSystemEntity : contains",
+            "explanation": "Think of this like your computer's file explorer:\n\n• **FileSystem** is the top-level manager - it lets you create, delete, search, and move files.\n• **FileSystemEntity** is the base concept - both files and folders share common properties like name, path, and timestamps.\n• **File** is an actual file - it has content you can read and write, plus an extension (.txt, .pdf).\n• **Directory** is a folder - it contains other files and folders (children).\n\nThis uses **inheritance** - File and Directory extend FileSystemEntity. It also uses the **Composite Pattern** - a Directory can contain both Files and other Directories, letting you build a tree structure just like your real file system."
+        },
+        {
+            "id": "lru_cache",
+            "title": "LRU Cache Design",
+            "keywords": [
+                "lru",
+                "cache",
+                "least",
+                "recently",
+                "used",
+                "caching"
+            ],
+            "mermaid_code": "classDiagram\n    class LRUCache\n    LRUCache : - capacity int\n    LRUCache : - currentSize int\n    LRUCache : - map Map~String, Node~\n    LRUCache : - head Node\n    LRUCache : - tail Node\n    LRUCache : + get(key String) Object\n    LRUCache : + put(key String, value Object)\n    LRUCache : + remove(key String)\n    LRUCache : + evict()\n    LRUCache : + isFull() boolean\n    class Node\n    Node : - key String\n    Node : - value Object\n    Node : - prev Node\n    Node : - next Node\n    Node : + getValue() Object\n    Node : + setValue(value Object)\n    class DoublyLinkedList\n    DoublyLinkedList : - head Node\n    DoublyLinkedList : - tail Node\n    DoublyLinkedList : - size int\n    DoublyLinkedList : + addToFront(node Node)\n    DoublyLinkedList : + removeNode(node Node)\n    DoublyLinkedList : + removeLast() Node\n    DoublyLinkedList : + moveToFront(node Node)\n    LRUCache *-- DoublyLinkedList : uses\n    DoublyLinkedList *-- Node : contains\n    LRUCache --> Node : maps to",
+            "explanation": "Think of this like a shelf with limited space:\n\n• **LRUCache** is like a shelf that can only hold a fixed number of items. When it's full and you need space, you remove the item you haven't used in the longest time.\n• **Node** represents each item stored - it has a key (name) and value (data).\n• **DoublyLinkedList** maintains the order of usage - most recently used at the front, least recently used at the back.\n\nHow it works:\n- **Get something**: Find it in the HashMap (O(1)), move it to the front of the list (mark as recently used).\n- **Add something**: If full, remove the last item (least recently used), add the new item to the front.\n\nThis gives us O(1) time for both get and put operations - that's why LRU Cache is a favorite interview question!"
+        }
+    ]
+}

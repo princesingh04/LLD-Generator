@@ -231,9 +231,16 @@ function App() {
             {/* Diagram Card */}
             <div className={`p-6 rounded-xl shadow-md border transition-colors duration-300 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
               <div className={`flex justify-between items-center mb-4 border-b pb-3 ${darkMode ? 'border-gray-700' : 'border-gray-200'}`}>
-                <h2 className={`text-xl font-semibold flex items-center gap-2 ${darkMode ? 'text-gray-100' : 'text-gray-800'}`}>
-                  <span>📊</span> Class Diagram
-                </h2>
+                <div className="flex items-center gap-3">
+                  <h2 className={`text-xl font-semibold flex items-center gap-2 ${darkMode ? 'text-gray-100' : 'text-gray-800'}`}>
+                    <span>📊</span> Class Diagram
+                  </h2>
+                  {result.source === 'cached' ? (
+                    <span className="px-2 py-0.5 text-xs font-medium bg-amber-100 text-amber-700 rounded-full">⚡ Instant</span>
+                  ) : (
+                    <span className="px-2 py-0.5 text-xs font-medium bg-purple-100 text-purple-700 rounded-full">🤖 AI Generated</span>
+                  )}
+                </div>
                 <button
                   onClick={handleExport}
                   className="flex items-center gap-2 px-3 py-1.5 text-sm bg-green-50 text-green-700 hover:bg-green-100 rounded-lg transition-colors cursor-pointer"
